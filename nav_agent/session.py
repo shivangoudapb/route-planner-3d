@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
-from nav_agent.scene import constraints_from_scene, load_case_by_name, load_scene
+from nav_agent.scene import load_case_by_name
 from nav_agent.types import Obstacle, SceneConstraints
 
 
@@ -56,45 +55,23 @@ def dict_to_constraints(data: dict) -> SceneConstraints:
     )
 
 
-def apply_request_to_session(session: dict, request: str, default_scene: Path) -> dict:
-    """Merge natural-language constraint updates into session. Deterministic heuristics."""
-    text = request.lower()
-    scene_dir = Path(session.get("scene_dir", default_scene.parent))
+def apply_constraint_updates(session: dict, updates: dict) -> dict:
+    """Apply structured fields. The model decides the fields; this function does not read English."""
+    if updates.get("preference") is not None:
+        preference = str(updates["preference"])
+        if preference not in ("shortest", "clearance"):
+            raise ValueError("preference must be shortest or clearance")
+        session["preference"] = preference
 
-    case_match = re.search(r"case\s+([abc])\b", text)
-    if case_match:
-        case_scene = load_case_by_name(scene_dir, case_match.group(1))
+    for key in ("max_altitude", "max_distance", "clearance"):
+        if updates.get(key) is not None:
+            session[key] = float(updates[key])
+
+    if updates.get("use_case"):
+        scene_dir = Path(session["scene_dir"])
+        case_scene = load_case_by_name(scene_dir, str(updates["use_case"]))
         session["scene_id"] = case_scene.scene_id
         session["obstacles"] = [
             {"id": o.id, "min": list(o.min), "max": list(o.max)} for o in case_scene.obstacles
         ]
-
-    alt_match = re.search(r"altitude(?:\s+cap)?\s+(?:to\s+)?(\d+(?:\.\d+)?)\s*m", text)
-    if alt_match:
-        session["max_altitude"] = float(alt_match.group(1))
-
-    if "limit altitude" in text:
-        m = re.search(r"limit altitude to (\d+(?:\.\d+)?)", text)
-        if m:
-            session["max_altitude"] = float(m.group(1))
-
-    if "greatest clearance" in text or "maximum clearance" in text:
-        session["preference"] = "clearance"
-    if "shortest" in text and "recommend" in text:
-        session["preference"] = "shortest"
-    if "find three routes" in text and "clearance" not in text:
-        if "shortest" in text:
-            session["preference"] = "shortest"
-
     return session
-
-
-def merge_scene_and_session(scene_path: Path, session_path: Path | None) -> SceneConstraints:
-    scene = load_scene(scene_path)
-    if session_path is None or not session_path.is_file():
-        return scene
-    data = load_session(session_path)
-    if not data:
-        return scene
-    base = dict_to_constraints({**session_from_scene(scene, scene_path.parent), **data})
-    return base

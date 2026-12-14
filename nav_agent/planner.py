@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from nav_agent.distinct import routes_distinct
-from nav_agent.generate import generate_for_strategy, strategy_batches
+from nav_agent.generate import STRATEGIES, generate_for_strategy, strategy_batches
 from nav_agent.infeasible import check_infeasibility
 from nav_agent.logging_util import EventLog
 from nav_agent.rank import assign_ranks
@@ -17,6 +17,7 @@ class PlannerState:
         self.rejected: list[dict] = []
         self.attempts = 0
         self.route_counter = 0
+        self.strategies_tried: set[str] = set()
 
     def add_valid(self, waypoints) -> bool:
         wps = [tuple(p) for p in waypoints]
@@ -69,12 +70,13 @@ def build_from_state(state: PlannerState) -> dict:
 
     if n >= 1:
         best = ranked[0]
-        kind = "budget_exhausted" if state.attempts >= 12 else "proven"
-        code = (
-            "SEARCH_BUDGET_EXHAUSTED"
-            if kind == "budget_exhausted"
-            else "FEWER_DISTINCT_ROUTES_EXIST"
-        )
+        all_tried = set(STRATEGIES).issubset(state.strategies_tried)
+        if all_tried:
+            kind = "proven"
+            code = "FEWER_DISTINCT_ROUTES_EXIST"
+        else:
+            kind = "budget_exhausted"
+            code = "SEARCH_BUDGET_EXHAUSTED"
         reason = (
             f"Only {n} distinct valid route(s) found after {state.attempts} attempt(s); "
             f"best length {best.length_m} m, clearance {best.min_clearance_m} m."

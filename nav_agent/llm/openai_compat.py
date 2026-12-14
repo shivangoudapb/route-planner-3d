@@ -2,64 +2,72 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
 import urllib.request
+
+from nav_agent.llm.stub import ChatTurn, ToolCall
 
 
 class OpenAICompatClient:
-    def plan_tool_calls(self, request: str, tool_specs: list, context: dict) -> list[dict]:
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    "You are a 3D navigation planning agent. Use tools only. "
-                    "Call interpret_request, check_infeasibility, then generate_route_candidates "
-                    "with attempt_index 1..12 until enough routes, then finalize_result."
-                ),
-            },
-            {"role": "user", "content": request},
-        ]
-        calls: list[dict] = []
-        base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
-        key = os.environ.get("OPENAI_API_KEY", "")
-        if not key:
-            raise RuntimeError("OPENAI_API_KEY not set")
+    """One chat turn against any OpenAI-compatible /chat/completions URL."""
 
-        for _ in range(25):
-            body = json.dumps(
-                {"model": model, "messages": messages, "tools": tool_specs, "tool_choice": "auto"}
-            ).encode()
-            req = urllib.request.Request(
-                f"{base}/chat/completions",
-                data=body,
-                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                data = json.loads(resp.read().decode())
-            msg = data["choices"][0]["message"]
-            if msg.get("tool_calls"):
-                for tc in msg["tool_calls"]:
-                    fn = tc["function"]
-                    args = json.loads(fn.get("arguments") or "{}")
-                    calls.append({"name": fn["name"], "arguments": args})
-                    messages.append(msg)
-                    messages.append(
-                        {
-                            "role": "tool",
-                            "tool_call_id": tc["id"],
-                            "content": json.dumps({"ok": True}),
-                        }
-                    )
-                    if fn["name"] == "finalize_result":
-                        return calls
+    def __init__(
+        self,
+        base_url: str | None = None,
+        api_key: str | None = None,
+        model: str | None = None,
+    ) -> None:
+        self.base_url = (base_url or os.environ.get("OPENAI_BASE_URL", "")).rstrip("/")
+        self.api_key = api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")
+        self.model = model if model is not None else os.environ.get("OPENAI_MODEL", "")
+
+    def chat(self, messages: list[dict], tools: list) -> ChatTurn:
+        if not self.base_url:
+            raise RuntimeError("OPENAI_BASE_URL is not set")
+        if not self.api_key:
+            raise RuntimeError("OPENAI_API_KEY is not set")
+        if not self.model:
+            raise RuntimeError("OPENAI_MODEL is not set")
+
+        body = json.dumps(
+            {
+                "model": self.model,
+                "messages": messages,
+                "tools": tools,
+                "tool_choice": "auto",
+            }
+        ).encode()
+        request = urllib.request.Request(
+            f"{self.base_url}/chat/completions",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                data = json.loads(response.read().decode())
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode(errors="replace")
+            raise RuntimeError(f"LLM HTTP {exc.code}: {detail[:500]}") from exc
+
+        message = data["choices"][0]["message"]
+        message["role"] = "assistant"
+        message["content"] = message.get("content") or ""
+        tool_calls: list[ToolCall] = []
+        for call in message.get("tool_calls") or []:
+            function = call.get("function") or {}
+            raw_arguments = function.get("arguments") or "{}"
+            if isinstance(raw_arguments, str):
+                arguments = json.loads(raw_arguments) if raw_arguments.strip() else {}
+                function["arguments"] = raw_arguments
             else:
-                break
-        if not calls:
-            calls = [
-                {"name": "interpret_request", "arguments": {"request_text": request}},
-                {"name": "check_infeasibility", "arguments": {}},
-                {"name": "generate_route_candidates", "arguments": {"attempt_index": 1}},
-                {"name": "finalize_result", "arguments": {}},
-            ]
-        return calls
+                arguments = raw_arguments or {}
+                function["arguments"] = json.dumps(arguments)
+            call["function"] = function
+            tool_calls.append(
+                ToolCall(call.get("id") or function.get("name") or "call", function.get("name"), arguments)
+            )
+        return ChatTurn(content=message["content"], tool_calls=tool_calls, raw_message=message)
