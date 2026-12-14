@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "B",
+  "request": "Now find the route with the greatest clearance among the feasible routes.",
+  "status": "partial",
+  "preference": "clearance",
+  "constraints_applied": {
+    "start": [
+      1,
+      5,
+      2
+    ],
+    "goal": [
+      9,
+      5,
+      2
+    ],
+    "max_altitude": 4.0,
+    "max_distance": 30.0,
+    "clearance": 0.5,
+    "obstacle_ids": [
+      "O1",
+      "O2"
+    ]
+  },
+  "routes": [
+    {
+      "id": "R2",
+      "rank": 1,
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.5,
+          2.5,
+          2
+        ],
+        [
+          6.5,
+          2.5,
+          2
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "length_m": 10.071,
+      "min_clearance_m": 0.5,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
+    },
+    {
+      "id": "R1",
+      "rank": 2,
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.5,
+          7.5,
+          2
+        ],
+        [
+          6.5,
+          7.5,
+          2
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "length_m": 10.071,
+      "min_clearance_m": 0.5,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
+    }
+  ],
+  "recommended_route_id": "R2",
+  "attempts": 12,
+  "max_attempts": 12,
+  "explanation": "Only 2 distinct valid route(s) found after 12 attempt(s); best length 10.071 m, clearance 0.5 m.",
+  "shortfall": {
+    "kind": "budget_exhausted",
+    "code": "SEARCH_BUDGET_EXHAUSTED",
+    "reason": "Only 2 distinct valid route(s) found after 12 attempt(s); best length 10.071 m, clearance 0.5 m."
+  }
+}
