@@ -100,12 +100,88 @@
     }
   ],
   "recommended_route_id": "R2",
-  "attempts": 12,
+  "attempts": 8,
   "max_attempts": 12,
-  "explanation": "Only 2 distinct valid route(s) found after 12 attempt(s); best length 10.071 m, clearance 0.5 m.",
+  "explanation": "Only 2 distinct valid route(s) found after 8 attempt(s); best length 10.071 m, clearance 0.5 m.",
+  "rejected_routes": [
+    {
+      "id": "X1",
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "X2",
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.5,
+          5,
+          0
+        ],
+        [
+          6.5,
+          5,
+          0
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    },
+    {
+      "id": "X3",
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.5,
+          1.7,
+          2
+        ],
+        [
+          6.5,
+          1.7,
+          2
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    }
+  ],
   "shortfall": {
-    "kind": "budget_exhausted",
-    "code": "SEARCH_BUDGET_EXHAUSTED",
-    "reason": "Only 2 distinct valid route(s) found after 12 attempt(s); best length 10.071 m, clearance 0.5 m."
+    "kind": "proven",
+    "code": "FEWER_DISTINCT_ROUTES_EXIST",
+    "reason": "Only 2 distinct valid route(s) found after 8 attempt(s); best length 10.071 m, clearance 0.5 m."
   }
 }

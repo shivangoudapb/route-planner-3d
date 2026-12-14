@@ -110,5 +110,5 @@ A normal run does not use the stub. `nav_agent/llm/stub.py` is only the stand-in
 
 - The drone is a point. Motion is straight segments between waypoints. There is no picture and no flight simulator.
 - Detours are a fixed set of shapes computed from the obstacle boxes. Scene ids A, B, and C are not special-cased. A scene with a very different layout can come back `partial` or `not_found` when those shapes are not enough.
-- Case B often has only two routes that count as different, so the status is `partial`.
-- `results/` in this folder are replaced when you run the four commands above with a real key. Until that run, treat them as output from the test stub, not from Grok.
+- Case B has two routes that count as different, so `results/result_B.json` and `results/result_B_clearance.json` are `partial`. The search tried every strategy.
+- `results/` and `logs/sample_run.jsonl` are from a live run against `https://api.x.ai/v1`. The sample log is the case A run: the straight path is rejected, then three detours are accepted.

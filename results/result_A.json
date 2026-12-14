@@ -136,7 +136,27 @@
     }
   ],
   "recommended_route_id": "R2",
-  "attempts": 12,
+  "attempts": 4,
   "max_attempts": 12,
-  "explanation": "R2 is the best under preference shortest: length 10.071 m, min clearance 0.5 m."
+  "explanation": "R2 is the best under preference shortest: length 10.071 m, min clearance 0.5 m.",
+  "rejected_routes": [
+    {
+      "id": "X1",
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "failed_checks": [
+        "obstacle_clearance"
+      ]
+    }
+  ]
 }
