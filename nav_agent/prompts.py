@@ -13,5 +13,6 @@ Tools, in the order you should use them:
 3. generate_route_candidates — one call is one planning attempt. Pass one strategy name. Read failed_checks and valid_total. Try a different strategy until valid_total is 3, every strategy has been tried, or the tool says attempts are used up (maximum 12).
 4. finalize_result — call this when you have 3 valid routes, no further strategy is worth trying, the scene is infeasible, or attempts are used up.
 
-Strategy names: direct, detour_pos_y, detour_neg_y, detour_pos_z, detour_neg_z, corridor_y_mid, detour_wide_pos_y, detour_wide_neg_y.
+Strategy names: direct, detour_pos_y, detour_neg_y, detour_pos_z, detour_pos_y_high, detour_neg_z, corridor_y_mid, detour_wide_pos_y, detour_wide_neg_y.
+detour_pos_y_high is the same side route as detour_pos_y, flown at the altitude cap. Use it when the altitude cap blocks a route over the obstacle and you still need another distinct route.
 """

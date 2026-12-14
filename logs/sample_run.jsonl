@@ -1,14 +1,14 @@
-{"ts": "2026-12-14T19:43:52.263798+00:00", "event": "run_start", "scene": "datasets\\case_a.json", "request": "Find three routes and recommend the shortest."}
-{"ts": "2026-12-14T19:43:55.944514+00:00", "event": "tool_call", "tool": "check_infeasibility", "arguments": {}}
-{"ts": "2026-12-14T19:43:55.948055+00:00", "event": "tool_result", "tool": "check_infeasibility", "summary": "{\"infeasible\": null}"}
-{"ts": "2026-12-14T19:43:58.055972+00:00", "event": "tool_call", "tool": "generate_route_candidates", "arguments": {"strategy": "direct"}}
-{"ts": "2026-12-14T19:43:58.061336+00:00", "event": "tool_result", "tool": "generate_route_candidates", "summary": "{\"strategy\": \"direct\", \"attempt\": 1, \"accepted_this_call\": 0, \"valid_total\": 0, \"failed_checks\": [\"obstacle_clearance\"], \"strategies_tried\": [\"direct\"]}"}
-{"ts": "2026-12-14T19:44:00.571379+00:00", "event": "tool_call", "tool": "generate_route_candidates", "arguments": {"strategy": "detour_pos_y"}}
-{"ts": "2026-12-14T19:44:00.584520+00:00", "event": "tool_result", "tool": "generate_route_candidates", "summary": "{\"strategy\": \"detour_pos_y\", \"attempt\": 2, \"accepted_this_call\": 1, \"valid_total\": 1, \"failed_checks\": [], \"strategies_tried\": [\"detour_pos_y\", \"direct\"]}"}
-{"ts": "2026-12-14T19:44:01.744319+00:00", "event": "tool_call", "tool": "generate_route_candidates", "arguments": {"strategy": "detour_neg_y"}}
-{"ts": "2026-12-14T19:44:01.762632+00:00", "event": "tool_result", "tool": "generate_route_candidates", "summary": "{\"strategy\": \"detour_neg_y\", \"attempt\": 3, \"accepted_this_call\": 1, \"valid_total\": 2, \"failed_checks\": [], \"strategies_tried\": [\"detour_neg_y\", \"detour_pos_y\", \"direct\"]}"}
-{"ts": "2026-12-14T19:44:02.977955+00:00", "event": "tool_call", "tool": "generate_route_candidates", "arguments": {"strategy": "detour_pos_z"}}
-{"ts": "2026-12-14T19:44:02.998635+00:00", "event": "tool_result", "tool": "generate_route_candidates", "summary": "{\"strategy\": \"detour_pos_z\", \"attempt\": 4, \"accepted_this_call\": 1, \"valid_total\": 3, \"failed_checks\": [], \"strategies_tried\": [\"detour_neg_y\", \"detour_pos_y\", \"detour_pos_z\", \"direct\"]}"}
-{"ts": "2026-12-14T19:44:04.098177+00:00", "event": "tool_call", "tool": "finalize_result", "arguments": {}}
-{"ts": "2026-12-14T19:44:04.100187+00:00", "event": "tool_result", "tool": "finalize_result", "summary": "{\"status\": \"ok\"}"}
-{"ts": "2026-12-14T19:44:04.103403+00:00", "event": "run_complete", "status": "ok"}
+{"ts": "2026-12-14T19:52:24.433825+00:00", "event": "run_start", "scene": "datasets\\case_a.json", "request": "Find three routes and recommend the shortest."}
+{"ts": "2026-12-14T19:52:27.721973+00:00", "event": "tool_call", "tool": "check_infeasibility", "arguments": {}}
+{"ts": "2026-12-14T19:52:27.721973+00:00", "event": "tool_result", "tool": "check_infeasibility", "summary": "{\"infeasible\": null}"}
+{"ts": "2026-12-14T19:52:29.131707+00:00", "event": "tool_call", "tool": "generate_route_candidates", "arguments": {"strategy": "direct"}}
+{"ts": "2026-12-14T19:52:29.135355+00:00", "event": "tool_result", "tool": "generate_route_candidates", "summary": "{\"strategy\": \"direct\", \"attempt\": 1, \"accepted_this_call\": 0, \"valid_total\": 0, \"failed_checks\": [\"obstacle_clearance\"], \"strategies_tried\": [\"direct\"]}"}
+{"ts": "2026-12-14T19:52:30.386991+00:00", "event": "tool_call", "tool": "generate_route_candidates", "arguments": {"strategy": "detour_pos_y"}}
+{"ts": "2026-12-14T19:52:30.397179+00:00", "event": "tool_result", "tool": "generate_route_candidates", "summary": "{\"strategy\": \"detour_pos_y\", \"attempt\": 2, \"accepted_this_call\": 1, \"valid_total\": 1, \"failed_checks\": [], \"strategies_tried\": [\"detour_pos_y\", \"direct\"]}"}
+{"ts": "2026-12-14T19:52:31.681699+00:00", "event": "tool_call", "tool": "generate_route_candidates", "arguments": {"strategy": "detour_neg_y"}}
+{"ts": "2026-12-14T19:52:31.700602+00:00", "event": "tool_result", "tool": "generate_route_candidates", "summary": "{\"strategy\": \"detour_neg_y\", \"attempt\": 3, \"accepted_this_call\": 1, \"valid_total\": 2, \"failed_checks\": [], \"strategies_tried\": [\"detour_neg_y\", \"detour_pos_y\", \"direct\"]}"}
+{"ts": "2026-12-14T19:52:32.922561+00:00", "event": "tool_call", "tool": "generate_route_candidates", "arguments": {"strategy": "detour_pos_z"}}
+{"ts": "2026-12-14T19:52:32.942025+00:00", "event": "tool_result", "tool": "generate_route_candidates", "summary": "{\"strategy\": \"detour_pos_z\", \"attempt\": 4, \"accepted_this_call\": 1, \"valid_total\": 3, \"failed_checks\": [], \"strategies_tried\": [\"detour_neg_y\", \"detour_pos_y\", \"detour_pos_z\", \"direct\"]}"}
+{"ts": "2026-12-14T19:52:33.969491+00:00", "event": "tool_call", "tool": "finalize_result", "arguments": {}}
+{"ts": "2026-12-14T19:52:33.969491+00:00", "event": "tool_result", "tool": "finalize_result", "summary": "{\"status\": \"ok\"}"}
+{"ts": "2026-12-14T19:52:33.972032+00:00", "event": "run_complete", "status": "ok"}

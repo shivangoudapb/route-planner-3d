@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "scene_id": "B",
   "request": "Use case B obstacles and limit altitude to 4 m.",
-  "status": "partial",
+  "status": "ok",
   "preference": "shortest",
   "constraints_applied": {
     "start": [
@@ -97,12 +97,49 @@
           "distance": true
         }
       }
+    },
+    {
+      "id": "R3",
+      "rank": 3,
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.5,
+          7.5,
+          4.0
+        ],
+        [
+          6.5,
+          7.5,
+          4.0
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "length_m": 11.124,
+      "min_clearance_m": 0.5,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
     }
   ],
   "recommended_route_id": "R2",
-  "attempts": 8,
+  "attempts": 5,
   "max_attempts": 12,
-  "explanation": "Only 2 distinct valid route(s) found after 8 attempt(s); best length 10.071 m, clearance 0.5 m.",
+  "explanation": "R2 is the best under preference shortest: length 10.071 m, min clearance 0.5 m.",
   "rejected_routes": [
     {
       "id": "X1",
@@ -121,67 +158,6 @@
       "failed_checks": [
         "obstacle_clearance"
       ]
-    },
-    {
-      "id": "X2",
-      "waypoints": [
-        [
-          1,
-          5,
-          2
-        ],
-        [
-          3.5,
-          5,
-          0
-        ],
-        [
-          6.5,
-          5,
-          0
-        ],
-        [
-          9,
-          5,
-          2
-        ]
-      ],
-      "failed_checks": [
-        "obstacle_clearance"
-      ]
-    },
-    {
-      "id": "X3",
-      "waypoints": [
-        [
-          1,
-          5,
-          2
-        ],
-        [
-          3.5,
-          1.7,
-          2
-        ],
-        [
-          6.5,
-          1.7,
-          2
-        ],
-        [
-          9,
-          5,
-          2
-        ]
-      ],
-      "failed_checks": [
-        "obstacle_clearance"
-      ]
     }
-  ],
-  "shortfall": {
-    "kind": "proven",
-    "code": "FEWER_DISTINCT_ROUTES_EXIST",
-    "reason": "Only 2 distinct valid route(s) found after 8 attempt(s); best length 10.071 m, clearance 0.5 m."
-  }
+  ]
 }

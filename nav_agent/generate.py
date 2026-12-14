@@ -7,6 +7,7 @@ STRATEGIES = (
     "detour_pos_y",
     "detour_neg_y",
     "detour_pos_z",
+    "detour_pos_y_high",
     "detour_neg_z",
     "corridor_y_mid",
     "detour_wide_pos_y",
@@ -40,7 +41,10 @@ def _arc_detour(
 
     if y_pass is not None:
         y_pass = _clamp(y_pass, constraints.bounds_min[1], constraints.bounds_max[1])
-        z = start[2]
+        if z_pass is None:
+            z = start[2]
+        else:
+            z = _clamp(z_pass, constraints.bounds_min[2], min(constraints.bounds_max[2], constraints.max_altitude))
         entry = (x_left, y_pass, z)
         exit_ = (x_right, y_pass, z)
         return [start, entry, exit_, goal]
@@ -97,6 +101,19 @@ def generate_for_strategy(constraints: SceneConstraints, strategy: str) -> list[
         out.append(_arc_detour(constraints, obs_min, obs_max, y_pass=obs_max[1] + clear))
     elif strategy == "detour_neg_y":
         out.append(_arc_detour(constraints, obs_min, obs_max, y_pass=obs_min[1] - clear))
+    elif strategy == "detour_pos_y_high":
+        # Same side passage as detour_pos_y, but at the altitude cap when that
+        # is at least 2 m above the cruise height, so the paths can be distinct.
+        if constraints.max_altitude >= start[2] + 2.0:
+            out.append(
+                _arc_detour(
+                    constraints,
+                    obs_min,
+                    obs_max,
+                    y_pass=obs_max[1] + clear,
+                    z_pass=constraints.max_altitude,
+                )
+            )
     elif strategy == "detour_pos_z":
         z = obs_max[2] + clear
         if z <= constraints.max_altitude + 1e-6:

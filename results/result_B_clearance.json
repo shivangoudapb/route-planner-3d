@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "scene_id": "B",
   "request": "Now find the route with the greatest clearance among the feasible routes.",
-  "status": "partial",
+  "status": "ok",
   "preference": "clearance",
   "constraints_applied": {
     "start": [
@@ -97,12 +97,49 @@
           "distance": true
         }
       }
+    },
+    {
+      "id": "R3",
+      "rank": 3,
+      "waypoints": [
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3.5,
+          7.5,
+          4.0
+        ],
+        [
+          6.5,
+          7.5,
+          4.0
+        ],
+        [
+          9,
+          5,
+          2
+        ]
+      ],
+      "length_m": 11.124,
+      "min_clearance_m": 0.5,
+      "validation": {
+        "status": "valid",
+        "checks": {
+          "obstacle_clearance": true,
+          "bounds": true,
+          "altitude": true,
+          "distance": true
+        }
+      }
     }
   ],
   "recommended_route_id": "R2",
-  "attempts": 8,
+  "attempts": 9,
   "max_attempts": 12,
-  "explanation": "Only 2 distinct valid route(s) found after 8 attempt(s); best length 10.071 m, clearance 0.5 m.",
+  "explanation": "R2 is the best under preference clearance: length 10.071 m, min clearance 0.5 m.",
   "rejected_routes": [
     {
       "id": "X1",
@@ -178,10 +215,5 @@
         "obstacle_clearance"
       ]
     }
-  ],
-  "shortfall": {
-    "kind": "proven",
-    "code": "FEWER_DISTINCT_ROUTES_EXIST",
-    "reason": "Only 2 distinct valid route(s) found after 8 attempt(s); best length 10.071 m, clearance 0.5 m."
-  }
+  ]
 }
