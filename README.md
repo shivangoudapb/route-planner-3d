@@ -1,80 +1,114 @@
-# Autonomous 3D Navigation Agent
+# 3D navigation planner
 
-Vavetek technical assessment: a point drone navigates axis-aligned 3D scenes from natural-language requests. An LLM selects tools; route generation, metrics, and validation are deterministic Python code.
+A point moves in straight lines inside a 3D box. You give a scene file and an English sentence. A language model reads the sentence and calls tools. The tools build paths, check them, and write one result file.
+
+The model does not invent coordinates. It does not mark a path as valid. Code does that.
 
 ## Setup
 
-```bash
+```text
 python -m venv .venv
-.venv\Scripts\activate   # Windows
+.venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Set `LLM_PROVIDER` in `.env` to `openai`, `ollama`, or `stub` (offline tests and scripted runs).
+Edit `.env`. Do not commit it.
+
+For an xAI Grok key:
+
+```text
+LLM_PROVIDER=openai
+OPENAI_BASE_URL=https://api.x.ai/v1
+OPENAI_API_KEY=your-key-here
+OPENAI_MODEL=grok-4
+```
+
+`OPENAI_BASE_URL` can be any OpenAI-compatible host (Groq, OpenRouter, Ollama's `/v1`, and so on). Change the model name to the one that host expects. If `grok-4` is rejected, copy the model id from the xAI console into `OPENAI_MODEL`.
+
+For a local Ollama model instead:
+
+```text
+LLM_PROVIDER=ollama
+OLLAMA_HOST=http://127.0.0.1:11434
+OLLAMA_MODEL=llama3.2
+```
 
 ## Run
 
-```bash
-python run.py --scene datasets/case_a.json --request "Find three routes and recommend the shortest." --out results/result_A.json
+Case A:
+
+```text
+python run.py --scene datasets/case_a.json --request "Find three routes and recommend the shortest." --out results/result_A.json --session results/session.json
 ```
 
-With session state (Case B sequence):
+Same session, case B obstacles and a 4 m altitude cap:
 
-```bash
-python run.py --scene datasets/case_a.json --request "Find three routes and recommend the shortest." --out results/result_A.json --session results/session.json
+```text
 python run.py --scene datasets/case_a.json --request "Use case B obstacles and limit altitude to 4 m." --out results/result_B.json --session results/session.json
+```
+
+Same session, prefer clearance:
+
+```text
 python run.py --scene datasets/case_a.json --request "Now find the route with the greatest clearance among the feasible routes." --out results/result_B_clearance.json --session results/session.json
 ```
 
-Case C (infeasible):
+Case C, a fresh run:
 
-```bash
+```text
 python run.py --scene datasets/case_c.json --request "Find three routes and recommend the shortest." --out results/result_C.json
 ```
 
-Exit code is `0` whenever a result file is written (including `infeasible` and `error`).
+The process exits 0 when the result file was written, including when the status is `infeasible` or `error`. Each run appends a JSON-lines log under `logs/`.
 
 ## Test
 
-```bash
-set LLM_PROVIDER=stub
+The tests do not call a live model. They set `LLM_PROVIDER=stub`.
+
+```text
 python -m pytest tests/ -q
 ```
 
-Covers: successful Case A run, invalid straight route (unit), infeasible Case C, malformed scene JSON, simulated tool failure, and session Case B flow.
+That covers a successful case A run, an invalid straight path, an infeasible case C, a broken scene file, a tool that fails three times, and the case A then case B session.
 
-## Architecture
+## What calls what
 
 ```mermaid
 flowchart TB
-  CLI[run.py] --> Agent[nav_agent.agent]
-  Agent --> LLM[LLM provider]
-  LLM --> Tools[ToolContext]
-  Tools --> Session[session.py]
-  Tools --> Gen[generate.py]
-  Tools --> Val[validate.py]
-  Tools --> Inf[infeasible.py]
-  Tools --> Plan[planner.py]
-  Plan --> Out[result_builder.py]
-  Agent --> Logs[logs/*.jsonl]
+  runPy[run.py]
+  model[Language model]
+  tools[Tools]
+  geometry[Path checks]
+  runPy --> model
+  model --> tools
+  tools --> geometry
+  tools --> resultFile[result.json]
 ```
 
-Tools exposed to the model: `interpret_request`, `check_infeasibility`, `generate_route_candidates`, `finalize_result`. Planning attempts count calls to `generate_route_candidates`; failed tool calls retry up to three times.
+`run.py` loads `.env`, the scene, and any session file, then asks the model one turn at a time.
 
-Session file JSON fields: `scene_dir`, `scene_id`, bounds, start, goal, altitude, distance, clearance, obstacles, preference. After “use case B obstacles”, `scene_id` becomes `B` while start, goal, bounds, distance, and clearance are retained from the prior session.
+The model can call:
 
-## Assumptions and limitations
+- `update_constraints` — change preference, altitude, distance, clearance, or load another case's obstacles. Fields the sentence does not mention stay as they are.
+- `check_infeasibility` — report a blocked room or an illegal start or goal.
+- `generate_route_candidates` — one strategy, one planning attempt. The tool builds the points and checks every segment.
+- `finalize_result` — rank whatever passed and write the status.
 
-- Detours use analytic bypass geometry (diagonal legs around obstacle faces), not hard-coded coordinates for public cases.
-- Segment clearance uses point-to-box distance with dense sampling along each segment for the minimum; distinctness follows the PDF sampling rule (0.02 m, 1.5 m separation, both directions).
-- `LLM_PROVIDER=stub` runs a fixed tool-call script through the same agent loop as OpenAI/Ollama; production providers need keys or a local Ollama model.
-- Rounding: metrics reported with three decimal places via Python `round(..., 3)`.
-- Extra generator strategies activate only if the default set cannot find three distinct valid routes.
+A normal run does not use the stub. `nav_agent/llm/stub.py` is only the stand-in for `pytest`.
 
-## Project docs
+## Files
 
-- [docs/SPEC_LOCK.md](docs/SPEC_LOCK.md) — assignment requirements
-- [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) — implementation notes
-- [docs/RULES.md](docs/RULES.md) — git commit rules
-- [docs/OPEN.md](docs/OPEN.md) — resolved decisions at implementation time
+- `run.py` — command line
+- `nav_agent/agent.py` — model turn, tool call, tool result, next turn
+- `nav_agent/tools.py` — the four tools
+- `nav_agent/generate.py` — straight line and detours around obstacle faces
+- `nav_agent/validate.py` — bounds, altitude, clearance, length
+- `nav_agent/llm/openai_compat.py` — one HTTP call to `/chat/completions`
+
+## Limits
+
+- The drone is a point. Motion is straight segments between waypoints. There is no picture and no flight simulator.
+- Detours are a fixed set of shapes computed from the obstacle boxes. Scene ids A, B, and C are not special-cased. A scene with a very different layout can come back `partial` or `not_found` when those shapes are not enough.
+- Case B often has only two routes that count as different, so the status is `partial`.
+- `results/` in this folder are replaced when you run the four commands above with a real key. Until that run, treat them as output from the test stub, not from Grok.

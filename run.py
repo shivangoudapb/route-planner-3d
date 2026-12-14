@@ -6,6 +6,10 @@ import json
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from nav_agent.agent import run_agent, run_with_malformed
 from nav_agent.logging_util import EventLog
 from nav_agent.scene import load_scene
