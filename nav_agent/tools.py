@@ -183,6 +183,21 @@ class ToolContext:
         )
 
     def _finalize(self) -> str:
+        unused = [name for name in STRATEGIES if name not in self.planner_state.strategies_tried]
+        if (
+            self.infeasible is None
+            and len(self.planner_state.valid_routes) < 3
+            and self.planner_state.attempts < 12
+            and unused
+        ):
+            return json.dumps(
+                {
+                    "error": "Fewer than 3 valid routes, and unused strategies remain.",
+                    "valid_total": len(self.planner_state.valid_routes),
+                    "unused_strategies": unused,
+                    "attempt": self.planner_state.attempts,
+                }
+            )
         if self.infeasible:
             code, reason = self.infeasible
             self.final_result = build_result(
