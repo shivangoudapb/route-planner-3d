@@ -62,6 +62,26 @@ python run.py --scene datasets/case_c.json --request "Find three routes and reco
 
 The process exits 0 when the result file was written, including when the status is `infeasible` or `error`. Each run appends a JSON-lines log under `logs/`.
 
+## Extra scenes
+
+These are not part of the required submission runs. They check situations the three public cases do not cover. They use the stub, so no API key is needed.
+
+```text
+python run.py --scene datasets/extra/open.json --request "Find three routes and recommend the shortest." --out results/extra_open.json
+python run.py --scene datasets/extra/blocked_start.json --request "Find three routes and recommend the shortest." --out results/extra_blocked_start.json
+python run.py --scene datasets/extra/tight_distance.json --request "Find three routes and recommend the shortest." --out results/extra_tight_distance.json
+python run.py --scene datasets/extra/low_ceiling.json --request "Find three routes and recommend the shortest." --out results/extra_low_ceiling.json
+```
+
+Set `LLM_PROVIDER=stub` in the environment for these, or they will call the model in `.env`.
+
+| Scene | What is different | Expected status |
+| --- | --- | --- |
+| `open` | No obstacles | `partial`, 1 route, length 8 m |
+| `blocked_start` | Start point is inside the box | `infeasible`, `START_OR_GOAL_INVALID` |
+| `tight_distance` | Same box as case A, but the distance cap is 9 m | `not_found` |
+| `low_ceiling` | Same box as case A, but the altitude cap is 3 m | `partial`, 2 side routes |
+
 ## Test
 
 The tests do not call a live model. They set `LLM_PROVIDER=stub`.

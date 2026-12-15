@@ -9,3 +9,4 @@ __pycache__/
 .session_test.json
 results/session.json
 logs/run_*.jsonl
+submission/
